@@ -1,0 +1,9 @@
+{
+  "name": "deal-index",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "rebuild": "node scripts/rebuild-deal-index.js"
+  }
+}

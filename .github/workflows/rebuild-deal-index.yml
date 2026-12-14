@@ -1,0 +1,45 @@
+name: Rebuild Deal Index (R2)
+
+on:
+  workflow_dispatch:
+    inputs:
+      full_rebuild:
+        description: 'Force a full rebuild across all warehouses'
+        required: false
+        type: boolean
+        default: false
+  schedule:
+    # Safety-net fallback every 6 hours in case a workflow_dispatch was missed;
+    # exits immediately with 0 writes when nothing changed.
+    - cron: '0 */6 * * *'
+
+concurrency:
+  group: rebuild-deal-index
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Rebuild deal index in R2
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_KEYS: ${{ secrets.R2_KEYS }}
+        run: |
+          ARGS=""
+          if [ "${{ inputs.full_rebuild }}" = "true" ]; then
+            ARGS="--full"
+          fi
+          node scripts/rebuild-deal-index.js $ARGS
